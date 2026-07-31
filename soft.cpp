@@ -3,6 +3,7 @@
 #include <curl/curl.h>
 #include <fstream>
 #include <cstdlib>
+#include <iostream>
 #include <nlohmann/json.hpp>
 
 using json = nlohmann::json;
@@ -17,9 +18,7 @@ int main() {
     const char* v2_ptr = std::getenv("P_KLJDF");
     const char* v3_ptr = std::getenv("Q_ZXCVB");
 
-    if (!v1_ptr || !v2_ptr || !v3_ptr) {
-        return 1; 
-    }
+    if (!v1_ptr || !v2_ptr || !v3_ptr) return 1; 
 
     std::string val1 = v1_ptr;
     std::string val2 = v2_ptr;
@@ -70,11 +69,12 @@ int main() {
     if (!c_val.empty()) {
         json out;
         out["cookie"] = c_val;
-        std::ofstream file("z_soft.json");
+        std::ofstream file("cookie_cache.json");
         file << out.dump(4);
         file.close();
         return 0;
     } 
     
+    std::cerr << "\n[DEBUG] Header Response:\n" << head_res << "\n" << std::endl;
     return 4;
 }
