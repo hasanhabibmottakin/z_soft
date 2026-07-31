@@ -1,0 +1,36 @@
+name: S_SOFT_CPP
+
+on:
+  schedule:
+    - cron: '0 * * * *'
+  workflow_dispatch:
+
+jobs:
+  sys-update:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Resolve Deps
+        run: |
+          sudo apt-get update > /dev/null 2>&1
+          sudo apt-get install -y g++ libcurl4-openssl-dev nlohmann-json3-dev > /dev/null 2>&1
+
+      - name: Build Source
+        run: g++ soft.cpp -o sys_worker -lcurl
+
+      - name: Execute Binary
+        env:
+          X9_FDSF: ${{ secrets.X9_FDSF }}
+          P_KLJDF: ${{ secrets.P_KLJDF }}
+          Q_ZXCVB: ${{ secrets.Q_ZXCVB }}
+        run: ./sys_worker
+
+      - name: Sync Cache
+        run: |
+          git config --local user.email "action@github.com"
+          git config --local user.name "GitHub Action"
+          git add cookie_cache.json
+          git diff --quiet && git diff --staged --quiet || (git commit -m "Update cache state" && git push)
